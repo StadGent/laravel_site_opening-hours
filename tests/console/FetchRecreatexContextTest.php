@@ -22,15 +22,6 @@ class FetchRecreatexContextTest extends TestCase
      */
     private $client;
 
-    protected function tearDown(): void
-    {
-        putenv('SHOP_ID');
-        putenv('RECREATEX_PASSWORD');
-        putenv('SPORTS_UUIDS');
-
-        parent::tearDown();
-    }
-
     public static function soapCalls(): array
     {
         return [
@@ -64,10 +55,6 @@ class FetchRecreatexContextTest extends TestCase
 
     private function createCommand(?string $password): FetchRecreatex
     {
-        putenv('SHOP_ID=' . self::SHOP_ID);
-        putenv('SPORTS_UUIDS=activity-uuid');
-        putenv($password === null ? 'RECREATEX_PASSWORD' : 'RECREATEX_PASSWORD=' . $password);
-
         $this->client = new class {
             public array $calls = [];
 
@@ -88,10 +75,18 @@ class FetchRecreatexContextTest extends TestCase
         $service = new Service();
         $service->identifier = 'infrastructure-id';
         $service->label = 'Test service';
-        $property = new \ReflectionProperty(FetchRecreatex::class, 'activeServiceRecord');
-        $property->setValue($command, $service);
+
+        // Set the values directly: env() depends on what the test run loaded.
+        $this->setProperty($command, 'shopId', self::SHOP_ID);
+        $this->setProperty($command, 'password', $password);
+        $this->setProperty($command, 'activeServiceRecord', $service);
 
         return $command;
+    }
+
+    private function setProperty(FetchRecreatex $command, string $name, $value): void
+    {
+        (new \ReflectionProperty(FetchRecreatex::class, $name))->setValue($command, $value);
     }
 
     private function invoke(FetchRecreatex $command, string $method, array $arguments)
