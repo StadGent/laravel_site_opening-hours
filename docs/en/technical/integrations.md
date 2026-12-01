@@ -65,6 +65,8 @@ InfoFiches) keep working.
 (services with source `recreatex`) from the RecreateX web shop (SOAP at
 `RECREATEX_URI`).
 
+- Every call sends a `Context` with `SHOP_ID` and, when set,
+  `RECREATEX_PASSWORD`.
 - `FindInfrastructureOpenings` with `SHOP_ID`, for the current year up to 3
   years ahead. The openings go into a channel `CHANNEL_NAME` and calendar
   `CALENDAR_NAME`.

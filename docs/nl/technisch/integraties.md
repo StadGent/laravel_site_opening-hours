@@ -66,6 +66,8 @@ VESTA (o.a. InfoFiches) blijven werken.
 (diensten met bron `recreatex`) uit de RecreateX-webshop (SOAP op
 `RECREATEX_URI`).
 
+- Elke call stuurt een `Context` mee met `SHOP_ID` en, indien ingevuld,
+  `RECREATEX_PASSWORD`.
 - `FindInfrastructureOpenings` met `SHOP_ID`, voor het huidige jaar tot en met
   3 jaar later. De openingen komen in een kanaal `CHANNEL_NAME` en kalender
   `CALENDAR_NAME`.
