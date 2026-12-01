@@ -38,6 +38,11 @@ class FetchRecreatex extends BaseCommand
     private $shopId;
 
     /**
+     * @var string|null
+     */
+    private $password;
+
+    /**
      * @var Carbon
      */
     private $calendarStartYear;
@@ -79,6 +84,7 @@ class FetchRecreatex extends BaseCommand
         parent::__construct();
 
         $this->shopId = env('SHOP_ID');
+        $this->password = env('RECREATEX_PASSWORD');
         $this->channelName = env('CHANNEL_NAME');
         $this->calendarName = env('CALENDAR_NAME');
         $this->calendarStartYear = Carbon::now()->year;
@@ -209,9 +215,7 @@ class FetchRecreatex extends BaseCommand
         $end = clone $start;
         $end->endOfMonth();
         $parameters = [
-            'Context' => [
-                'ShopId' => $this->shopId,
-            ],
+            'Context' => $this->getContext(),
             'ReservationSearchCriteria' => [
                 'InfrastructureId' => $this->activeServiceRecord->identifier,
                 'FromDateTime' => $start->format('Y-m-d\TH:i:s.uP'),
@@ -618,9 +622,7 @@ class FetchRecreatex extends BaseCommand
     protected function getOpeninghoursList($year)
     {
         $parameters = [
-            'Context' => [
-                'ShopId' => $this->shopId,
-            ],
+            'Context' => $this->getContext(),
             'InfrastructureOpeningsSearchCriteria' => [
                 'InfrastructureId' => $this->activeServiceRecord->identifier,
                 'From' => $year . '-01-01T00:00:00.8115784+02:00',
@@ -805,6 +807,21 @@ class FetchRecreatex extends BaseCommand
     {
         \Log::info($string);
         parent::info($string, $verbosity);
+    }
+
+    /**
+     * Build the Context that is sent with every RECREATEX request.
+     *
+     * @return array
+     */
+    protected function getContext()
+    {
+        $context = ['ShopId' => $this->shopId];
+        if (!empty($this->password)) {
+            $context['Password'] = $this->password;
+        }
+
+        return $context;
     }
 
     /**
